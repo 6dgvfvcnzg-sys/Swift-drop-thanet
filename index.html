@@ -49,7 +49,7 @@ h2{border-left:6px solid var(--plate);padding-left:10px}
 <header>
   <svg width="48" height="58" viewBox="0 0 48 58" aria-hidden="true"><path fill="currentColor" d="M24 0C11 0 1 10 1 23c0 16 23 35 23 35s23-19 23-35C47 10 37 0 24 0z"/><path fill="#ffd21f" d="M24 9l13 7-13 7-13-7z M11 19l12 6.500v13L11 32z M37 19l-12 6.500v13L37 32z"/></svg>
   <h1>SwiftDrop Thanet</h1>
-  <p>Door-to-door delivery in Margate, Ramsgate, Broadstairs and across Thanet. Delivered within 24 hours.</p>
+  <p>24/7 same-day van courier in Margate, Ramsgate, Broadstairs, across Thanet. Outside Thanet by arrangement.</p>
   <p class="fast">I can collect straight after you order</p>
 </header>
 
@@ -58,8 +58,7 @@ h2{border-left:6px solid var(--plate);padding-left:10px}
   <h2>Get your price</h2>
   <label>Vehicle
     <select id="vehicle">
-      <option value="car">Car: £10 + £1.20 per mile</option>
-      <option value="van" selected>Van: £20 + £1.80 per mile</option>
+      <option value="van">Small van: £12 + £1.70 per mile</option>
     </select></label>
   <label>Collect from: address or shop<input id="fromAddr" placeholder="Shop name, or house number and street" autocomplete="section-from street-address"></label>
   <label>Collect from: postcode<input class="pc" id="fromPc" placeholder="CT9 1AA" autocomplete="section-from postal-code"></label>
@@ -70,13 +69,14 @@ h2{border-left:6px solid var(--plate);padding-left:10px}
   <div id="quote" hidden aria-live="polite">
     <div id="price"></div>
     <p class="mute" id="miles"></p>
-    <p class="err" id="outside" hidden>One postcode is outside Thanet. We will confirm on WhatsApp whether we can take this job and when.</p>
+    <p class="err" id="outside" hidden>One postcode is outside Thanet. This can be arranged: we will confirm on WhatsApp.</p>
   </div>
 </section>
 
 <section>
-  <h2>Bought something in a shop?</h2>
-  <p>I also deliver for shops and shoppers. Buy your item, send me the shop name and your address, and I will bring it to your door. Shops can book me to deliver to their customers.</p>
+  <h2>🚚 Small parcel or big item? We deliver almost anything!</h2>
+  <p>📦 Parcels, shopping, TVs, furniture, appliances<br>🛒 Facebook Marketplace and shop purchases<br>📍 Collected today, brought to your door</p>
+  <p><b>If it fits in our small van, we'll take it.</b> Not sure? Send us a photo on WhatsApp!</p>
 </section>
 
 <div class="warn" role="note"><b>⚠️ I do not carry</b><br>Rubbish or waste, dangerous or flammable substances, drugs, weapons or illegal items.</div>
@@ -87,13 +87,13 @@ h2{border-left:6px solid var(--plate);padding-left:10px}
   <label>What are we delivering?<textarea id="items" rows="3" placeholder="e.g. 2 boxes and a small TV"></textarea></label>
   <fieldset>
     <legend>How will you pay?</legend>
-    <label class="pay"><input type="radio" name="pay" value="Cash at handover" checked> Cash at handover</label>
-    <label class="pay"><input type="radio" name="pay" value="Bank transfer or payment link"> Bank transfer or payment link</label>
+    <label class="pay"><input type="radio" name="pay" value="Cash on the spot" checked> Cash on the spot</label>
+    <label class="pay"><input type="radio" name="pay" value="Lopay payment link"> Lopay payment link</label>
   </fieldset>
   <label class="pay"><input type="checkbox" id="agree"> My items contain no rubbish, dangerous substances, drugs or anything illegal, and will be ready at the door.</label>
   <p class="err" id="bookErr" role="alert"></p>
   <button id="send">Send booking on WhatsApp</button>
-  <p class="mute">Nothing is charged on this site. We confirm the pickup time, price and payment details on WhatsApp.</p>
+  <p class="mute">Nothing is charged on this site. We confirm the pickup time and price on WhatsApp, and send your Lopay link if you choose to pay that way.</p>
 </section>
 </form>
 
@@ -101,6 +101,10 @@ h2{border-left:6px solid var(--plate);padding-left:10px}
   <h2>Before you book</h2>
   <ul>
     <li><b>Doorstep only.</b> The driver does not enter homes or buildings or carry items upstairs.</li>
+    <li><b>Payment.</b> Cash on the spot or by Lopay payment link.</li>
+    <li><b>Waiting.</b> The first 5 minutes are free.</li>
+    <li><b>Cancelling.</b> Full refund more than 60 minutes before collection, 50% within 60 minutes, no refund once the driver has arrived.</li>
+    <li><b>Outside Thanet.</b> By arrangement. Message us first.</li>
       </ul>
 </section>
 
@@ -110,10 +114,13 @@ h2{border-left:6px solid var(--plate);padding-left:10px}
   <p class="mute" style="text-align:center">Scan to open the website</p>
   <button type="button" id="copy">Copy website link</button>
 </section>
+<footer style="text-align:center;padding:8px 0 16px">
+  <a href="https://www.tiktok.com/@swiftdropthanet" target="_blank" rel="noopener" style="color:inherit;font-weight:600">Follow us on TikTok: @swiftdropthanet</a>
+</footer>
 </main>
 <script>
 const $ = id => document.getElementById(id);
-const RATES = {car:{label:"Car",base:10,mile:1.2}, van:{label:"Van",base:20,mile:1.8}};
+const RATES = {van:{label:"Small van",base:12,mile:1.7}};
 let quote = null, version = 0;
 
 const url = "https://6dgvfvcnzg-sys.github.io/Swift-drop-thanet/";
@@ -150,7 +157,8 @@ async function calculate() {
     // straight line x 1.28 approximates road distance
     const miles = Number(Math.max(.5, 2*3958.8*Math.asin(Math.sqrt(h))*1.28).toFixed(1));
     const r = RATES[$("vehicle").value];
-    const outside = a.admin_district !== "Thanet" || b.admin_district !== "Thanet";
+    const covered = p => p.admin_district === "Thanet";
+    const outside = !covered(a) || !covered(b);
     quote = {vehicle:r.label, miles, total:(r.base + miles*r.mile).toFixed(2), from:a.postcode, to:b.postcode, outside};
     $("price").textContent = "£" + quote.total;
     $("miles").textContent = `${r.label}, about ${miles} miles. Estimate, confirmed on WhatsApp.`;
@@ -190,7 +198,7 @@ $("form").onsubmit = async e => {
     `Items: ${val("items")}`,
     `Estimate: £${quote.total} (${quote.miles} miles)`,
     `Payment: ${document.querySelector("[name=pay]:checked").value}`,
-    quote.outside ? "Outside Thanet: please confirm availability" : "Within Thanet",
+    quote.outside ? "Outside usual area: please confirm availability" : "Within service area",
     "I confirm: nothing prohibited, ready at the door."
   ].join("\n");
   // same-tab navigation is not stopped by popup blockers
